@@ -1,3 +1,38 @@
+# reef-velocity
+
+A modified [Velocity](https://github.com/PaperMC/Velocity) for servers that run [Reef](https://github.com/ginjerul/reef) shards. Players who walk from one shard to another get **no loading screen**. It isn't made or supported by PaperMC.
+
+> **Experimental.** Tested with offline-mode clients and two players at most. Don't use it on a live server yet.
+
+## Setup
+
+1. Download [velocity.jar](https://github.com/ginjerul/reef-velocity/releases/download/latest-build/velocity.jar) and use it in place of the normal Velocity jar. Your `velocity.toml` and plugins stay the same.
+2. Start it with the names your shards have in `velocity.toml`:
+
+   ```bash
+   java -Dreef.seamless=europe,asia -jar velocity.jar
+   ```
+
+3. On **every** shard, set `sharding.seamless: true` in `reef.yml` and `enforce-secure-profile=false` in `server.properties`, then restart them.
+
+Without `-Dreef.seamless` it behaves like normal Velocity.
+
+## When players still see the loading screen
+
+- They're riding something or are on a ship.
+- Their Minecraft version isn't 1.21.11 or 26.2.
+- The two shards have different datapacks, or a resource pack the player hasn't loaded yet.
+
+## How it works
+
+The proxy logs the player in on the next shard in the background and answers that shard's setup questions itself. It then pauses the player's connection, asks the old shard for a last save, swaps the two connections and removes what the old shard had put on the screen (mobs, scoreboard, boss bars, tab list). The client is never told that it changed server. The code is in the `Seamless*` classes in `proxy/src/main/java/com/velocitypowered/proxy/connection/backend/`.
+
+The packet numbers in `SeamlessState` have to be updated for each new Minecraft version.
+
+---
+
+The original Velocity README follows. This project keeps Velocity's license, the GPLv3.
+
 # Velocity
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/PaperMC/Velocity/gradle.yml)](https://papermc.io/downloads/velocity)

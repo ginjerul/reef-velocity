@@ -61,6 +61,7 @@ import com.velocitypowered.proxy.VelocityServer;
 import com.velocitypowered.proxy.adventure.VelocityBossBarImplementation;
 import com.velocitypowered.proxy.connection.MinecraftConnection;
 import com.velocitypowered.proxy.connection.MinecraftConnectionAssociation;
+import com.velocitypowered.proxy.connection.backend.SeamlessState;
 import com.velocitypowered.proxy.connection.backend.VelocityServerConnection;
 import com.velocitypowered.proxy.connection.player.bossbar.BossBarManager;
 import com.velocitypowered.proxy.connection.player.bundle.BundleDelimiterHandler;
@@ -180,6 +181,7 @@ public class ConnectedPlayer implements MinecraftConnectionAssociation, Player, 
   private final boolean onlineMode;
   private @Nullable VelocityServerConnection connectedServer;
   private @Nullable VelocityServerConnection connectionInFlight;
+  private final SeamlessState seamless;
   private @Nullable PlayerSettings settings;
   private @Nullable ModInfo modInfo;
   private final Set<VelocityBossBarImplementation> bossBars = new HashSet<>();
@@ -209,6 +211,7 @@ public class ConnectedPlayer implements MinecraftConnectionAssociation, Player, 
     this.server = server;
     this.profile = profile;
     this.connection = connection;
+    this.seamless = new SeamlessState(connection.getProtocolVersion());
     this.virtualHost = virtualHost;
     this.rawVirtualHost = rawVirtualHost;
     this.handshakeIntent = handshakeIntent;
@@ -903,6 +906,10 @@ public class ConnectedPlayer implements MinecraftConnectionAssociation, Player, 
 
   private static boolean hasSameName(RegisteredServer server, String name) {
     return server.getServerInfo().getName().equalsIgnoreCase(name);
+  }
+
+  public SeamlessState seamless() {
+    return seamless;
   }
 
   /**

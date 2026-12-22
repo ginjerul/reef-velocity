@@ -351,6 +351,8 @@ public class BungeeCordMessageResponder {
       case "ForwardToPlayer" -> this.processForwardToPlayer(in);
       case "Forward" -> this.processForwardToServer(in);
       case "Connect" -> this.processConnect(in);
+      case "ReefSeamless" -> player.seamless().requested(in.readUTF());
+      case "ReefFrozen" -> player.seamless().frozen();
       case "ConnectOther" -> this.processConnectOther(in);
       case "IP" -> this.processIp(in);
       case "PlayerCount" -> this.processPlayerCount(in);

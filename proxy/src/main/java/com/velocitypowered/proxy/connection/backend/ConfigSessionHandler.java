@@ -102,6 +102,7 @@ public class ConfigSessionHandler implements MinecraftSessionHandler {
   @Override
   public void activated() {
     ConnectedPlayer player = serverConn.getPlayer();
+    player.seamless().registries = 0;
     if (player.getProtocolVersion() == ProtocolVersion.MINECRAFT_1_20_2) {
       resourcePackToApply = player.resourcePackHandler().getFirstAppliedPack();
       player.resourcePackHandler().clearAppliedResourcePacks();
@@ -126,6 +127,7 @@ public class ConfigSessionHandler implements MinecraftSessionHandler {
 
   @Override
   public boolean handle(TagsUpdatePacket packet) {
+    serverConn.getPlayer().seamless().registries += SeamlessState.hash(packet);
     serverConn.getPlayer().getConnection().write(packet);
     return true;
   }
@@ -306,6 +308,7 @@ public class ConfigSessionHandler implements MinecraftSessionHandler {
 
   @Override
   public boolean handle(RegistrySyncPacket packet) {
+    serverConn.getPlayer().seamless().registries += SeamlessState.hash(packet);
     serverConn.getPlayer().getConnection().write(packet.retain());
     return true;
   }

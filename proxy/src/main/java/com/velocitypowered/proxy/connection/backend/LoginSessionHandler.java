@@ -100,7 +100,7 @@ public class LoginSessionHandler implements MinecraftSessionHandler {
           configuration.getForwardingSecret(),
           serverConn.getPlayerRemoteAddressAsString(),
           player.getProtocolVersion(),
-          player.getGameProfile(),
+          player.seamless().addTo(player.getGameProfile(), player, serverConn),
           player.getIdentifiedKey(),
           requestedForwardingVersion);
 
@@ -195,6 +195,15 @@ public class LoginSessionHandler implements MinecraftSessionHandler {
         // LoginAcknowledged has been encoded uncompressed above (we are on the event loop); the
         // server only replies once it has received it, so both directions switch over here.
         smc.setCompressionThreshold(pendingCompressionThreshold);
+      }
+      if (serverConn.getPlayer().seamless().isSeamless(serverConn.getPlayer(), serverConn)) {
+        // The client stays in the game on the old shard while the proxy logs in on the new one.
+        smc.setActiveSessionHandler(StateRegistry.CONFIG,
+            new SeamlessConfigSessionHandler(server, serverConn, resultFuture));
+        if (serverConn.getPlayer().getClientSettingsPacket() != null) {
+          smc.write(serverConn.getPlayer().getClientSettingsPacket());
+        }
+        return true;
       }
       smc.setActiveSessionHandler(StateRegistry.CONFIG, new ConfigSessionHandler(server, serverConn, resultFuture));
       ConnectedPlayer player = serverConn.getPlayer();

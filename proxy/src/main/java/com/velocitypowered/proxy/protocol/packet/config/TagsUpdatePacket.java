@@ -35,6 +35,10 @@ public class TagsUpdatePacket implements MinecraftPacket {
     this.tags = tags;
   }
 
+  public Map<String, Map<String, int[]>> getTags() {
+    return tags;
+  }
+
   public TagsUpdatePacket() {
     this.tags = Map.of();
   }
