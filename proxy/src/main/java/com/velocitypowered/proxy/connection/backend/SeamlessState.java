@@ -70,6 +70,8 @@ public final class SeamlessState {
   private static final int STOP_SPRINTING = 2;
 
   final int entityId = NEXT_ID.incrementAndGet();
+  /** What the client goes by. Not {@link #entityId} if its shard had seamless off when it joined. */
+  private int clientEntityId;
   /** Null for a client version that this can't be done for. */
   private final Ids ids;
   public KnownPacksPacket knownPacks;
@@ -112,7 +114,7 @@ public final class SeamlessState {
   boolean isSeamless(ConnectedPlayer player, VelocityServerConnection target) {
     return !refused && target.getServerInfo().getName().equals(requested) && inGroup(target)
         && inGroup(player.getConnectedServer()) && knownPacks != null && dimension != null
-        && ids != null;
+        && ids != null && clientEntityId == entityId;
   }
 
   GameProfile addTo(GameProfile profile, ConnectedPlayer player, VelocityServerConnection target) {
@@ -145,6 +147,7 @@ public final class SeamlessState {
     teams.clear();
     bossBars.clear();
     waypoints.clear();
+    clientEntityId = packet.getEntityId();
     dimension = dimension(packet);
     viewDistance = packet.getViewDistance();
     simulationDistance = packet.getSimulationDistance();
